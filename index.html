@@ -7,6 +7,7 @@
 <meta name="claude:search" content="Agenda de estudio en español para exámenes, proyectos y entregas. Lee el calendario de Moodle, clasifica cada evento y reparte el trabajo en sesiones diarias según la importancia y el tiempo que queda. Tiene plan de hoy con un anillo de sesiones, previsión de carga de diez días, calendario mensual, lista de plazos y temporizador de concentración. Aspecto claro y minimalista al estilo de iOS.">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="version" content="20261224172625">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -2486,7 +2487,15 @@ function snapshot() {
   return o;
 }
 let checked = 0;
-function checkNew() { if (!WEB || navigator.onLine === false || Date.now() - checked < 15 * 6e4) return; checked = Date.now(); navigator.serviceWorker.ready.then(r => r.active.postMessage('comprobar')).catch(() => {}); }
+const BUILD = ($('meta[name=version]') || {}).content || '0';
+function checkNew() { if (!WEB || navigator.onLine === false || Date.now() - checked < 15 * 6e4) return; checked = Date.now(); navigator.serviceWorker.ready.then(r => r.active.postMessage({ comprobar: BUILD })).catch(() => {}); }
+/* Si acabas de abrir y aún no has tocado nada, se cambia sola a la versión nueva. Si ya estás con algo, avisa y decides tú. */
+let touched = false; ['pointerdown', 'keydown'].forEach(t => addEventListener(t, () => { touched = true; }, { once: true, capture: true }));
+function newVersion() {
+  let first = false; try { first = !sessionStorage.getItem('plazos.recarga'); sessionStorage.setItem('plazos.recarga', '1'); } catch (e) { /* sin memoria de sesión, solo se avisa */ }
+  if (first && !touched && !stack.length && !zen && performance.now() < 2e4) location.reload();
+  else toast('Hay una versión nueva de Plazos', { icon: 'sync', ms: 12000, act: ['Actualizar', () => location.reload()] });
+}
 function start(d) {
   d = d || {};
   for (const k of ['month', 'sel', 'kind', 'q']) if (d[k] !== undefined) ui[k] = d[k];
@@ -2500,7 +2509,7 @@ function start(d) {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; if (zen && zen.start) { if (zenSpent() >= zen.total) endZen(true); else { awake(); drawZen(); } } if (!stack.length) render(); autoSync(); checkNew(); });
   if (WEB) {
     navigator.serviceWorker.register('sw.js').catch(() => {}); saveDigest(); setTimeout(checkNew, 2500);
-    navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'nueva') toast('Hay una versión nueva de Plazos', { icon: 'sync', ms: 12000, act: ['Actualizar', () => location.reload()] }); if (e.data === 'moodle') { lastTry = 0; autoSync(); } });
+    navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.version > BUILD) newVersion(); if (e.data === 'moodle') { lastTry = 0; autoSync(); } });
   }
   const q = new URLSearchParams(location.search); if (q.has('nuevo')) { openEdit(); $('#f-title').value = q.get('nuevo'); readTitle(); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no importa */ } }
 }

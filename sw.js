@@ -1,11 +1,26 @@
 // Plazos · funciona sin conexión y muestra los avisos.
 const V = 'plazos-v2', DATOS = 'plazos-datos', FUENTES = 'plazos-fuentes';
-const BASE = ['./', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const BASE = ['manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const version = t => (/<meta name="version" content="(\d+)"/.exec(t) || [])[1] || '0';
 
-self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(BASE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
+/** Trae la página y la guarda, salvo que la guardada sea más nueva: GitHub tarda en actualizar todos sus servidores. */
+async function refresca() {
+  const c = await caches.open(V), old = await c.match('./'), a = old ? await old.text() : '', res = await fetch('./', { cache: 'no-cache' });
+  if (!res.ok) throw new Error('sin página');
+  const b = await res.clone().text(); if (version(b) < version(a)) return { v: version(a), cambia: false };
+  await c.put('./', res); return { v: version(b), cambia: !!a && a !== b };
+}
+/** Las primeras versiones de la web solo entienden «nueva»; las de ahora reciben el número y comparan. */
+const anuncia = (ws, v) => ws.forEach(w => { w.postMessage({ version: v }); if (v !== '0') w.postMessage('nueva'); });
+
+let cambio = '';
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(V).then(c => c.addAll(BASE.map(u => new Request(u, { cache: 'reload' })))).then(refresca).then(r => { if (r.cambia) cambio = r.v; return self.skipWaiting(); }));
+});
 self.addEventListener('activate', e => {
   // solo se borran las copias viejas de Plazos: en github.io todas tus webs comparten este espacio
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('plazos-') && ![V, DATOS, FUENTES].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('plazos-') && ![V, DATOS, FUENTES].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())
+    .then(() => cambio ? self.clients.matchAll({ type: 'window' }).then(ws => anuncia(ws, cambio)) : 0));
 });
 
 self.addEventListener('fetch', e => {
@@ -22,13 +37,8 @@ async function pagina() {
   const res = await fetch('./'); if (res.ok) c.put('./', res.clone()); return res;
 }
 self.addEventListener('message', e => {
-  if (e.data !== 'comprobar') return;
-  e.waitUntil((async () => {
-    const c = await caches.open(V), old = await c.match('./'), res = await fetch('./', { cache: 'no-cache' });
-    if (!res.ok) return;
-    const a = old && await old.text(), b = await res.clone().text();
-    await c.put('./', res); if (old && a !== b && e.source) e.source.postMessage('nueva');
-  })().catch(() => {}));
+  const q = e.data; if (q !== 'comprobar' && !(q && q.comprobar)) return;
+  e.waitUntil(refresca().then(({ v }) => { if (e.source) anuncia([e.source], v); }).catch(() => {}));
 });
 async function rapido(r, name) {
   const c = await caches.open(name), old = await c.match(r, { ignoreSearch: name === V });
