@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Agenda de estudio en español para exámenes, proyectos y entregas. Lee el calendario de Moodle, clasifica cada evento y reparte el trabajo en sesiones diarias según la importancia y el tiempo que queda. Tiene plan de hoy con un anillo de sesiones, previsión de carga de diez días, calendario mensual, lista de plazos y temporizador de concentración. Aspecto claro y minimalista al estilo de iOS.">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="version" content="20261224173413">
+<meta name="version" content="20261224190039">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -728,6 +728,7 @@ input[type=range]::-moz-range-thumb{width:34px;height:24px;border:0;border-radiu
           </div>
           <button type="submit" class="btn blue wide" id="mo-go">Entrar</button>
         </form>
+        <div id="mo-pick" class="stack" style="gap:10px" hidden></div>
         <div id="mo-ext" class="stack" hidden>
           <a class="btn blue wide" id="mo-open" target="_blank" rel="noopener">Abrir Moodle</a>
           <ol class="how">
@@ -2029,15 +2030,27 @@ function siteOf(v) {
     return u.origin + u.pathname.replace(/\/(my|login|calendar|course|user|admin|mod|webservice|blocks|local|message|grade)(\/.*)?$/i, '').replace(/\/index\.php$/i, '').replace(/\/+$/, '');
   } catch (e) { return ''; }
 }
-/** Busca el Moodle a partir de lo que se escribe: a menudo cuelga de /moodle y no de la portada del centro. */
+const hostOf = a => String(a || '').replace(/^https?:\/\//, '');
+/** Busca el Moodle a partir de lo que se escribe: a menudo cuelga de /moodle y no de la portada del centro.
+    Devuelve {site} si está claro, {pick:[…]} si hay que preguntar cuál es, u {off} si ese Moodle tiene apagado el acceso para apps. */
 async function findMoodle(v) {
   const s = siteOf(v); if (!s) return {};
-  const look = async a => { try { const d = await (await fetch(`${a}/login/token.php?appsitecheck=1`, { credentials: 'omit', signal: AbortSignal.timeout(9000) })).json(); return d.appsitecheck === 'ok' ? { site: a } : d.errorcode ? { off: true } : null; } catch (e) { return null; } };
+  const look = async a => {
+    try {
+      const d = await (await fetch(`${a}/login/token.php?appsitecheck=1`, { credentials: 'omit', signal: AbortSignal.timeout(9000) })).json();
+      return d.appsitecheck === 'ok' ? { site: a, ok: true } : d.errorcode === 'missingparam' ? { site: a } : d.errorcode ? { off: a } : null;      // «missingparam»: un Moodle antiguo, que aún no conoce esta pregunta
+    } catch (e) { return null; }
+  };
+  const all = async list => (await Promise.all([...new Set(list)].filter(a => a !== s).map(look))).filter(Boolean);
   const hit = await look(s); if (hit) return hit;
   const u = new URL(s), host = u.host.replace(/^www\./, ''), names = ['moodle', 'campus', 'aula', 'aulavirtual', 'campusvirtual', 'eva'];
   const up = u.pathname.split('/').filter(Boolean).map((_, i, a) => u.origin + a.slice(0, i).map(x => `/${x}`).join('')).reverse();
-  const got = await Promise.all([...new Set([...up, ...names.map(n => `${u.origin}/${n}`), ...names.slice(0, 4).map(n => `${u.protocol}//${n}.${host}`)])].filter(a => a !== s).map(look));
-  return got.find(g => g && g.site) || got.find(Boolean) || {};
+  const near = await all([...up, ...names.map(n => `${u.origin}/${n}`), ...names.slice(0, 4).map(n => `${u.protocol}//${n}.${host}`)]), sure = near.find(x => x.ok); if (sure) return sure;
+  // hay centros con dos dominios (.net y .cat, por ejemplo): se mira también ahí, pero nunca se usa sin preguntar, porque podría ser de otro
+  const [name, tld, more] = host.split('.'), far = !tld || more ? [] : (await all(['cat', 'es', 'com', 'org', 'net', 'eu', 'edu'].filter(t => t !== tld).flatMap(t => [`https://www.${name}.${t}/moodle`, `https://${name}.${t}/moodle`, `https://moodle.${name}.${t}`, `https://campus.${name}.${t}`, `https://www.${name}.${t}`]))).filter(x => x.ok);
+  const same = new Set(), pick = [...far, ...near].filter(x => x.site && !same.has(hostOf(x.site).replace(/^www\./, '')) && same.add(hostOf(x.site).replace(/^www\./, '')));
+  if (pick.length === 1 && !far.length) return pick[0];
+  return pick.length ? { pick: pick.map(x => x.site) } : near.find(x => x.off) || {};
 }
 /** Cambia usuario y contraseña por un permiso de acceso. La contraseña no se guarda en ningún sitio. */
 async function signIn(site, username, password) {
@@ -2124,12 +2137,12 @@ const moError = e => {
   if (c === 'key') return 'El calendario está cifrado con otro código. Copia otra vez el código de aquí y actualiza el secreto PLAZOS en GitHub.';
   if (c === 'nomoodle') return 'No encuentro un Moodle en esa dirección. Entra en el tuyo con el navegador, copia la dirección de arriba y pégala aquí.';
   if (c === 'nojson') return 'Esa dirección no parece un Moodle. Copia la de la página principal de tu campus.';
-  if (c === 'invalidlogin') return 'El usuario o la contraseña no son correctos. Son los mismos con los que entras en la web de Moodle.';
+  if (c === 'invalidlogin') return `${e.at || 'Moodle'} no acepta ese usuario y esa contraseña. Son los mismos con los que entras en su web.`;
   if (c === 'expired') return 'El permiso de Moodle ha caducado. Entra otra vez.';
   if (/forcepasswordchange|passwordisexpired|restoredaccount/i.test(c)) return 'Moodle te pide cambiar la contraseña. Hazlo en su web y vuelve aquí.';
   if (/sitepolicy|usernotconfirmed|usernotfullysetup/i.test(c)) return 'Moodle te pide completar algo antes. Entra en su web, acepta lo que te pida y vuelve aquí.';
   if (/maintenance/i.test(c)) return 'Tu Moodle está en mantenimiento. Prueba más tarde.';
-  if (/access|notavailable|disabled|permission|enablews|cannotcreatetoken/i.test(c)) return 'Tu centro no deja entrar desde otras apps. Usa Archivo o GitHub.';
+  if (/access|notavailable|disabled|permission|enablews|cannotcreatetoken/i.test(c)) return `${e.at ? `El Moodle de ${e.at}` : 'Tu Moodle'} no deja entrar desde otras apps. Mira que sea la misma dirección que usas en el navegador. Si lo es, usa Archivo o GitHub.`;
   if (c === 'net' || (e && e.name === 'TypeError')) return CLAUDE ? 'Dentro de Claude, esta página no puede conectarse a otros sitios. Usa el archivo del calendario.' : navigator.onLine === false ? 'Ahora mismo no hay conexión.' : 'No se pudo conectar. Revisa la dirección y vuelve a intentarlo.';
   return m || 'No se pudo leer Moodle.';
 };
@@ -2170,7 +2183,7 @@ function drawMoodle() {
   const box = $('#mo-on'); box.hidden = !on || steps;
   if (on && !steps) {
     const git = byGit(), stale = mo.mode === 'gh' && mo.at && Date.now() - mo.at > 26 * 36e5;
-    box.innerHTML = `<div class="say ${stale ? 'warn' : 'ok'}">${icon(stale ? 'ojo' : 'ok')}<span>${stale ? `GitHub no lee tu calendario desde ${ago(mo.at)}. Mira en Actions si la tarea falla.` : mo.mode === 'gh' ? `GitHub lee tu calendario cada hora. Última lectura: ${mo.at ? ago(mo.at) : 'pendiente'}.` : `${mo.who ? `${esc(mo.who)}, ` : ''}${esc(mo.name || mo.site)}. Leído ${mo.at ? ago(mo.at) : 'nunca'}.${git ? ' GitHub también lo mira cada hora.' : ''}`}</span></div>
+    box.innerHTML = `<div class="say ${stale ? 'warn' : 'ok'}">${icon(stale ? 'ojo' : 'ok')}<span>${stale ? `GitHub no lee tu calendario desde ${ago(mo.at)}. Mira en Actions si la tarea falla.` : mo.mode === 'gh' ? `GitHub lee tu calendario cada hora. Última lectura: ${mo.at ? ago(mo.at) : 'pendiente'}.` : `${mo.who ? `${esc(mo.who)}, ` : ''}${esc(mo.name || 'Moodle')} (${esc(hostOf(mo.site))}). Leído ${mo.at ? ago(mo.at) : 'nunca'}.${git ? ' GitHub también lo mira cada hora.' : ''}`}</span></div>
       <button type="button" class="btn blue wide" data-act="sync" ${moBusy ? 'disabled' : ''}>${icon('sync', moBusy ? 'spin' : '')}${moBusy ? 'Leyendo…' : 'Leer ahora'}</button>
       <div class="box acts">${git ? `${WEB ? `<button type="button" data-act="push">${icon('campana')}${mo.gh && mo.gh.push ? 'Avisos activados en este dispositivo' : 'Activar avisos en este dispositivo'}</button>` : ''}<button type="button" data-act="gh-copy">${icon('copia')}Copiar el código para otro dispositivo</button><a href="https://github.com/${esc(myRepo())}/actions" target="_blank" rel="noopener">${icon('fuera')}Ver la tarea en GitHub</a>` : WEB && myRepo() ? `<button type="button" data-act="gh-open">${icon('campana')}Recibir avisos con Plazos cerrada</button>` : ''}<button type="button" data-act="pick-ics">${icon('doc')}Leer un archivo .ics</button><button type="button" class="bad" data-act="mo-off">${icon('x')}Desconectar</button></div>`;
   } else if (steps || moTab === 'auto') drawAuto();
@@ -2183,14 +2196,22 @@ $('#mo-form').addEventListener('submit', async e => {
   if (!moExt && (!user || !pass)) { moErr('Escribe tu usuario y tu contraseña de Moodle.'); $(user ? '#mo-pass' : '#mo-user').focus(); return; }
   let why = '';
   try {
-    say('Buscando tu Moodle…'); const f = await findMoodle(at);
-    if (!f.site) throw { code: f.off ? 'enablews' : navigator.onLine === false ? 'net' : 'nomoodle' };
+    say('Buscando tu Moodle…'); moPick([]); const f = await findMoodle(at);
+    if (f.pick) { say(''); drawMoodle(); moPick(f.pick, hostOf(siteOf(at))); return; }
+    if (!f.site) throw { code: f.off ? 'enablews' : navigator.onLine === false ? 'net' : 'nomoodle', at: f.off && hostOf(f.off) };
     mo.site = f.site; $('#mo-site').value = f.site.replace(/^https:\/\//, '');
     if (moExt) moExt = 2;
     else { say('Entrando…'); const token = await signIn(f.site, user, pass); $('#mo-pass').value = ''; say('Leyendo el calendario…'); if (!await connect(f.site, token, user)) why = $('#mo-err span').textContent; }
-  } catch (x) { why = moError(x); }
+  } catch (x) { why = moError(Object.assign(x, { at: x.at || hostOf(mo.site) })); }
   say(''); drawMoodle(); moErr(why);
 });
+/* más de un Moodle, o uno en otro dominio: se elige antes de mandar nada */
+function moPick(list, typed) {
+  const b = $('#mo-pick'); b.hidden = !list.length;
+  b.innerHTML = list.length ? `<p class="hint" style="margin:0">En <b>${esc(typed)}</b> no hay un Moodle a la vista, pero ${list.length > 1 ? 'he encontrado estos. ¿Cuál es el tuyo?' : 'he encontrado este. ¿Es el tuyo?'}</p><div class="box acts">${list.map(a => `<button type="button" data-act="mo-use" data-v="${esc(a)}">${icon('cap')}${esc(hostOf(a))}</button>`).join('')}</div>` : '';
+  if (list.length) b.scrollIntoView({ block: 'nearest', behavior: STILL ? 'auto' : 'smooth' });
+}
+$('#mo-site').addEventListener('input', () => moPick([]));
 $('#mo-link').addEventListener('input', async e => {
   const v = e.target.value.trim(), t = tokenFrom(v); if (v.length < 20) { moErr(''); return; }
   if (!t) { moErr('Ese no es el enlace que da Moodle al terminar. Empieza por «moodlemobile://token=».'); return; }
@@ -2409,7 +2430,7 @@ const ACT = {
   'mo-off': () => ask('¿Desconectar Moodle?', 'Tus plazos se quedan. En este dispositivo se borran el permiso y el código.', 'Desconectar', true).then(ok => { if (!ok) return; mo = { site: mo.site, user: mo.user, at: mo.at }; moExt = 0; moGit = false; keepMo(); drawMoodle(); render(); toast('Moodle desconectado', { icon: 'cap' }); }),
   'gh-copy': () => copy(ghCode(), 'Código copiado').then(ok => { if (ok && !byGit()) { mo.gh.copied = true; keepMo(); drawAuto(); } }), 'in-safari': () => { ui.inSafari = true; drawAuto(); }, 'copy-name': () => copy('PLAZOS', 'Nombre copiado'), 'gh-paste': () => { $('#gh-form').hidden = false; $('#gh-code').focus(); },
   'gh-check': useGit, 'gh-open': () => { moGit = true; moErr(''); drawMoodle(); $('#s-moodle .body').scrollTop = 0; }, 'gh-back': () => { moGit = false; moErr(''); drawMoodle(); }, 'flow-ok': () => { flow = null; drawAuto(); },
-  'mo-alt': () => { moExt = moExt ? 0 : 1; moErr(''); drawMoodle(); },
+  'mo-use': d => { $('#mo-site').value = d.v.replace(/^https:\/\//, ''); moPick([]); $('#mo-form').requestSubmit(); }, 'mo-alt': () => { moExt = moExt ? 0 : 1; moErr(''); drawMoodle(); },
   'scan-text': () => openScan(), 'scan-photo': () => $('#in-foto').click(), 'scan-run': runScan, 'scan-stop': () => scan.ctl && scan.ctl.abort(), 'scan-again': () => { Object.assign(scan, { hits: null, files: [], text: '' }); drawScan(); }, hit: d => { const x = scan.hits[+d.i]; x.on = !x.on; const y = $('#sc-body').scrollTop; drawScan(); $('#sc-body').scrollTop = y; },
   'scan-add': () => { const add = scan.hits.filter(x => x.on); closeAll(); commit(s => { s.items = [...s.items.filter(i => !i.example), ...add.map(x => normItem({ ...x, source: 'claude' }))]; }, { msg: add.length === 1 ? '1 plazo añadido' : `${add.length} plazos añadidos`, undo: true }); },
   export: exportCopy, import: () => $('#in-json').click(), 'cal-all': () => toCalendar(state.items.filter(i => !i.done && !i.example && i.due > now)), 'to-cal': d => toCalendar([find(d.id)]),
