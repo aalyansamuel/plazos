@@ -67,6 +67,7 @@ async function sendPush(p, data, ttl) {
 /* ---------- Moodle ---------- */
 export function fullRange(url) {
   const u = new URL(url); u.searchParams.set('preset_what', 'all'); u.searchParams.set('preset_time', 'custom');
+  u.searchParams.delete('course');                                            // copiado desde un curso, solo traería ese curso
   return u.toString();
 }
 async function readMoodle(url) {

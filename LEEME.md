@@ -1,11 +1,11 @@
 # Plazos
 
-Exámenes, proyectos y entregas en un calendario, con un plan de estudio para cada día. Lee Moodle solo, avisa en el móvil y funciona sin conexión.
+Exámenes, proyectos y entregas en un calendario, con un plan de estudio para cada día. Lee tu Moodle por su cuenta, avisa en el móvil y funciona sin conexión.
 
 ## Publicarla en GitHub
 
 1. Crea un repositorio **público** (por ejemplo, `plazos`). Con uno privado, GitHub Pages es de pago.
-2. Sube todo lo que hay en esta carpeta, incluida `.github`. En el Finder y en algunos exploradores esa carpeta está oculta, y sin ella no hay lectura automática.
+2. Sube todo lo que hay en esta carpeta, incluida `.github`. En algunos exploradores esa carpeta está oculta; solo hace falta para los avisos con la app cerrada.
 3. En **Settings › Pages**, elige **Deploy from a branch**, rama `main`, carpeta `/ (root)`.
 4. En un par de minutos la tienes en `https://TU-USUARIO.github.io/plazos/`.
 
@@ -18,30 +18,36 @@ El repositorio es público, pero dentro no hay nada tuyo: los plazos se guardan 
 
 ## Conectar Moodle
 
-Dentro de la app: **Conectar con Moodle › Automático**. Son cuatro pasos y te guía en cada uno.
+**Conectar con Moodle › Cuenta.** Escribe la dirección (vale con el dominio de tu centro), tu usuario y tu contraseña de Moodle, y pulsa **Entrar**. Plazos lee el calendario en ese momento y cada vez que la abres, y marca como hecho lo que ya has entregado.
 
-1. **Enlace del calendario.** En Moodle, *Calendario › Importar o exportar calendarios › Exportar calendario*, marca *Todos los eventos* y cualquier periodo, y pulsa *Obtener URL del calendario*.
-2. **Avisos** (opcional).
-3. **Secreto.** Copia el código y guárdalo en GitHub, en *Settings › Secrets and variables › Actions*, con el nombre `PLAZOS`.
-4. **En marcha.** En *Actions › Plazos*, pulsa **Run workflow**. Después se repite cada hora, entre las 6 y las 23 h más o menos.
+La contraseña va directa a tu Moodle y no se guarda. En el dispositivo queda un permiso de acceso como el de la app oficial. Moodle lo retira cada cierto tiempo (12 semanas, si tu centro no lo ha cambiado) y entonces la app te pide entrar otra vez.
 
-No compartas el enlace ni el código: con ellos se puede leer tu calendario. Si se te escapan, cambia tu contraseña de Moodle: el enlace deja de valer y repites los pasos. Si entras con Google o con la cuenta del centro, el enlace no cambia; pide a quien lleva el Moodle que lo anule.
+- ¿Entras con Google? Usa **Entro con Google u otro servicio**.
+- ¿Tu centro no deja entrar desde otras apps? Usa **Archivo**: eliges el `.ics` que exporta Moodle y puedes repetirlo sin duplicar plazos.
 
-**Otro dispositivo:** en el primero, *Moodle › Copiar el código para otro dispositivo*. En el segundo, *Automático › Ya lo tengo en otro dispositivo*. Si también quieres avisos ahí, actívalos y guarda su código como `PLAZOS_2` (o `PLAZOS_3`).
+### Avisos con la app cerrada (opcional)
 
-### Otras dos formas
+GitHub mira tu calendario cada hora y te avisa si aparece una entrega o cambia una fecha. Conecta antes tu cuenta y abre **Moodle › Recibir avisos con Plazos cerrada**. La app te guía:
 
-- **Archivo:** eliges el `.ics` que exporta Moodle. No hay que configurar nada y puedes repetirlo cuando quieras sin duplicar plazos.
-- **Clave:** la app habla con Moodle cada vez que la abres y marca como hecho lo que ya has entregado. Solo funciona si tu centro permite el acceso desde la app móvil de Moodle.
+1. Activa los avisos.
+2. Copia el código y guárdalo en GitHub, en *Settings › Secrets and variables › Actions*, con el nombre `PLAZOS`.
+3. En *Actions › Plazos*, pulsa **Run workflow**. Después se repite cada hora, entre las 6 y las 23 h más o menos.
+
+No compartas ese código: con él se puede leer tu calendario. Si se te escapa, cambia tu contraseña de Moodle y repite los pasos. Si entras con Google o con la cuenta del centro, eso no lo anula; pide a quien lleva el Moodle que lo haga.
+
+**Otro dispositivo:** entra también allí con tu cuenta. Para recibir avisos en los dos, actívalos en el segundo y guarda su código como `PLAZOS_2` (o `PLAZOS_3`).
 
 ## Si algo falla
 
 | Qué ves | Qué pasa |
 | --- | --- |
-| Actions dice `respuesta 403` o `no se puede conectar` | Tu centro bloquea las conexiones de GitHub. Usa *Archivo* o *Clave*. |
-| Actions dice `respuesta 200 sin calendario` | El enlace ha caducado, casi siempre por cambiar la contraseña. Copia uno nuevo. |
+| «No encuentro un Moodle en esa dirección» | Entra en tu Moodle con el navegador y copia la dirección de la barra. |
+| «Tu centro no deja entrar desde otras apps» | Tiene apagado el acceso para móviles. Usa *Archivo* o *GitHub*. |
+| «Vuelve a entrar en Moodle» | El permiso ha caducado. Entra otra vez; tus plazos siguen ahí. |
+| En *Actions* no aparece Plazos | Falta la carpeta `.github`. En la app, los pasos de los avisos te dejan crearla con un botón. |
+| *Actions* dice `respuesta 403` o `no se puede conectar` | Tu centro bloquea las conexiones de GitHub. La cuenta sigue funcionando; los avisos, no. |
+| *Actions* dice `respuesta 200 sin calendario` | El enlace ha caducado, casi siempre por cambiar la contraseña. Vuelve a entrar con tu cuenta y copia el código nuevo. |
 | «Ya no aceptan avisos» | El móvil ha retirado el permiso. Actívalos otra vez y actualiza el secreto. |
-| Faltan plazos | Moodle solo exporta un periodo: normalmente, desde hace unos días hasta un año vista. |
 
 Los plazos no pasan solos de un dispositivo a otro, salvo los de Moodle. Para llevarlos, *Ajustes › Guardar una copia* y *Recuperar una copia* en el otro.
 

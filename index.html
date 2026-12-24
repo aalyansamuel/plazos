@@ -23,7 +23,7 @@
   color-scheme:light dark;
   --bg:light-dark(#f2f2f7,#000000);
   --card:light-dark(#ffffff,#1c1c1e);
-  --well:light-dark(#f2f2f7,#2c2c2e);
+  --well:light-dark(#f2f2f7,#3a3a3d);
   --sheet:light-dark(#f2f2f7,#1c1c1e);
   --group:light-dark(#ffffff,#2c2c2e);
   --ink:light-dark(#1d1d1f,#f5f5f7);
@@ -335,6 +335,7 @@ h2{font:600 20px/1.2 var(--font);letter-spacing:-.021em}
 .f input:not([type=range]):not([type=checkbox]){border:0;background:none;text-align:right;font-size:16px;min-width:0;flex:1;padding:12px 0;color:var(--ink)}
 .f input[type=date][type],.f input[type=time][type]{flex:none;color:var(--link) !important;font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none;min-height:44px}
 .f input::-webkit-date-and-time-value{text-align:right}
+.f input[type=text],.f input[type=url]{text-overflow:ellipsis}
 .f input::placeholder,textarea::placeholder,.titlein::placeholder{color:color-mix(in srgb,var(--ink2) 82%,transparent)}
 .titlein{width:100%;border:0;background:var(--group);border-radius:var(--r2);padding:16px;font:600 21px/1.3 var(--font);letter-spacing:-.022em}
 .titlein::placeholder{font-size:min(21px,(100vw - 64px)/16.9)}
@@ -711,8 +712,28 @@ input[type=range]::-moz-range-thumb{width:34px;height:24px;border:0;border-radiu
     <div class="body">
       <div class="mh" id="mo-head"></div>
       <div id="mo-on" class="stack" hidden></div>
-      <div class="seg" id="mo-tabs" role="tablist" aria-label="Forma de conectar" style="--n:3"><i class="th"></i><button type="button" role="tab" data-v="auto">Automático</button><button type="button" role="tab" data-v="ics">Archivo</button><button type="button" role="tab" data-v="key">Clave</button></div>
-      <div id="mo-auto" class="stack"></div>
+      <div class="seg" id="mo-tabs" role="tablist" aria-label="Forma de conectar" style="--n:3"><i class="th"></i><button type="button" role="tab" data-v="cuenta">Cuenta</button><button type="button" role="tab" data-v="ics">Archivo</button><button type="button" role="tab" data-v="auto">GitHub</button></div>
+      <div id="mo-cuenta" class="stack">
+        <form id="mo-form" class="stack" novalidate>
+          <div class="box">
+            <label class="f" for="mo-site"><span>Dirección</span><input id="mo-site" type="text" inputmode="url" placeholder="campus.tucentro.cat" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next"></label>
+            <label class="f pw" for="mo-user"><span>Usuario</span><input id="mo-user" name="username" type="text" placeholder="El de Moodle" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next"></label>
+            <label class="f pw" for="mo-pass"><span>Contraseña</span><input id="mo-pass" name="password" type="password" placeholder="La de Moodle" autocomplete="current-password" enterkeyhint="go"></label>
+          </div>
+          <button type="submit" class="btn blue wide" id="mo-go">Entrar</button>
+        </form>
+        <div id="mo-ext" class="stack" hidden>
+          <a class="btn blue wide" id="mo-open" target="_blank" rel="noopener">Abrir Moodle</a>
+          <ol class="how">
+            <li>Abre Moodle y entra como siempre.</li>
+            <li>Al terminar verás el enlace <b>Haga clic aquí si la aplicación no se abre</b> <em>(Feu clic aquí si l'app no s'obre automàticament)</em>. Mantenlo pulsado, o usa el botón derecho del ratón, y elige <b>Copiar enlace</b>. Si el móvil te propone abrir la app de Moodle, cancela.</li>
+            <li>Pégalo aquí:</li>
+          </ol>
+          <div class="box"><label class="f" for="mo-link"><span>Enlace</span><input id="mo-link" type="password" placeholder="moodlemobile://token=…" autocomplete="off" autocapitalize="none" spellcheck="false"></label></div>
+        </div>
+        <p class="hint pw" style="margin-top:0">Son los mismos datos con los que entras en Moodle. La contraseña va directa a tu Moodle y no se guarda. En este dispositivo solo queda un permiso de acceso, igual que el de la app oficial, y Plazos lo usa para leer tu calendario.</p>
+        <button type="button" class="link" id="mo-alt" data-act="mo-alt" style="justify-self:center"></button>
+      </div>
       <div id="mo-ics" class="stack">
         <button type="button" class="dropz" data-act="pick-ics"><svg class="i"><use href="#doc"/></svg><b>Elegir el archivo del calendario</b><span class="solo-d">o arrástralo a cualquier parte de la ventana</span><span class="solo-m">Se llama icalexport.ics</span></button>
         <ol class="how">
@@ -720,16 +741,9 @@ input[type=range]::-moz-range-thumb{width:34px;height:24px;border:0;border-radiu
           <li>Entra en <b>Exportar calendario</b> <em>(Exporta el calendari)</em> y marca <b>Todos los eventos</b> <em>(Tots els esdeveniments)</em> e <b>Intervalo personalizado</b> <em>(Rang personalitzat)</em>.</li>
           <li>Pulsa <b>Exportar</b> <em>(Exporta)</em> y elige aquí el archivo. Si lo repites más adelante, se actualizan las fechas y no se duplica nada.</li>
         </ol>
-        <div class="say" id="mo-solo" hidden><svg class="i"><use href="#chispa"/></svg><span>Dentro de Claude, Plazos no puede entrar solo en Moodle. La versión instalable sí: lo lee cada hora y te avisa. Pídele a Claude en el chat que la suba a tu GitHub.</span></div>
+        <div class="say" id="mo-solo" hidden><svg class="i"><use href="#chispa"/></svg><span>Dentro de Claude, Plazos no puede entrar en Moodle. La versión de tu GitHub sí: entras una vez con tu cuenta y lee el calendario sola.</span></div>
       </div>
-      <div id="mo-key" class="stack">
-        <div class="box">
-          <label class="f" for="mo-site"><span>Dirección</span><input id="mo-site" type="url" inputmode="url" placeholder="campus.tucentro.cat" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-          <label class="f" for="mo-token"><span>Clave</span><input id="mo-token" type="password" placeholder="32 letras y números" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-        </div>
-        <button type="button" class="btn blue wide" data-act="ws-on" id="mo-go">Conectar</button>
-        <p class="hint" style="margin-top:0">Está en Moodle, en <b>Preferencias › Claves de seguridad</b> (Claus de seguretat), fila «Moodle mobile web service». En los Moodle recientes solo se ve al pulsar <b>Reiniciar</b> (Reinicia); si lo haces, la app de Moodle del móvil te pedirá entrar de nuevo. Con la clave, lo que entregas en Moodle se marca solo como hecho. Se guarda únicamente en este navegador.</p>
-      </div>
+      <div id="mo-auto" class="stack"></div>
       <div class="say bad" id="mo-err" role="alert" hidden><svg class="i"><use href="#ojo"/></svg><span></span></div>
     </div>
   </div>
@@ -1094,9 +1108,11 @@ function mergeMoodle(state, list, { now = Date.now(), full = false } = {}) {
     const hits = [...new Set(ids.map(u => byUid.get(u)).filter(Boolean))];
     const it = hits.find(h => h.edited || h.steps.length || h.progress) || hits.find(h => h.uid === ev.uid) || hits[0];
     if (!it) {
-      if (ev.due < sod(now) - DAY || ev.submitted) continue;
-      const fresh = normItem({ ...ev, effort: fitEffort(ev.effort, ev.due, now), id: undefined, source: 'moodle', mdue: ev.due, createdAt: now });
-      items.push(fresh); seen.add(fresh.id); ids.forEach(u => byUid.set(u, fresh)); added++;
+      if (ev.due < sod(now) - DAY) continue;
+      const fresh = normItem({ ...ev, effort: fitEffort(ev.effort, ev.due, now), id: undefined, source: 'moodle', mdue: ev.due, createdAt: now, ...(ev.submitted ? { done: true, doneAt: now, doneBy: 'moodle' } : {}) });
+      items.push(fresh); seen.add(fresh.id); ids.forEach(u => byUid.set(u, fresh)); changed = true;
+      if (ev.submitted) continue;                                                // ya entregado: queda entre lo hecho, sin anunciarlo
+      added++;
       if (!first) note('new', fresh, { to: fresh.due });
       continue;
     }
@@ -1521,8 +1537,8 @@ function drawHero() {
   if (!ui.ready) rise([...el.children], 70);
 }
 function chip() {
-  const on = mo.mode, at = mo.at || 0, old = at && now - at > (on ? 26 * 36e5 : 8 * DAY);
-  const text = moBusy ? 'Leyendo Moodle…' : at ? (now - at < 12e4 ? 'Moodle al día' : `Moodle, ${ago(at)}`) : on ? 'Moodle conectado' : 'Conectar con Moodle';
+  const on = mo.mode, at = mo.at || 0, old = at && (now - at > (on ? 26 * 36e5 : 8 * DAY) || (mo.expired && !byGit()));
+  const text = moBusy ? 'Leyendo Moodle…' : mo.expired && !byGit() ? 'Vuelve a entrar en Moodle' : at ? (now - at < 12e4 ? 'Moodle al día' : `Moodle, ${ago(at)}`) : on ? 'Moodle conectado' : 'Conectar con Moodle';
   return `<button type="button" class="chip-m ${moBusy ? 'busy' : ''}" data-act="moodle">${icon('cap')}${text}${at && !moBusy ? `<i class="live ${old ? 'old' : ''}"></i>` : ''}</button>`;
 }
 function ago(ts) {
@@ -1999,11 +2015,52 @@ async function readICSFile(file) {
   if (!/BEGIN:VCALENDAR/i.test(text)) { toast('Ese archivo no es un calendario .ics', { icon: 'ojo', tone: 'bad' }); return; }
   closeAll(); applyMoodle(eventsToDeadlines(parseICS(text), state.rules), { full: false }); if (ui.view !== 'hoy') go('hoy');
 }
-/* --- con la clave de servicios web --- */
+/* --- con tu cuenta: el mismo camino que sigue la app oficial de Moodle --- */
 function siteOf(v) {
   let s = String(v || '').trim(); if (!s) return ''; if (!/^https?:\/\//i.test(s)) s = `https://${s}`;
-  try { const u = new URL(s); return u.origin + u.pathname.replace(/\/(my|login|calendar|course|user|admin|mod|webservice|blocks|local)(\/.*)?$/i, '').replace(/\/index\.php$/i, '').replace(/\/+$/, ''); } catch (e) { return ''; }
+  try {
+    const u = new URL(s); if (u.protocol === 'http:' && !/^(localhost|127\.0\.0\.1)$/.test(u.hostname)) u.protocol = 'https:';      // la contraseña nunca viaja sin cifrar
+    return u.origin + u.pathname.replace(/\/(my|login|calendar|course|user|admin|mod|webservice|blocks|local|message|grade)(\/.*)?$/i, '').replace(/\/index\.php$/i, '').replace(/\/+$/, '');
+  } catch (e) { return ''; }
 }
+/** Busca el Moodle a partir de lo que se escribe: a menudo cuelga de /moodle y no de la portada del centro. */
+async function findMoodle(v) {
+  const s = siteOf(v); if (!s) return {};
+  const look = async a => { try { const d = await (await fetch(`${a}/login/token.php?appsitecheck=1`, { credentials: 'omit', signal: AbortSignal.timeout(9000) })).json(); return d.appsitecheck === 'ok' ? { site: a } : d.errorcode ? { off: true } : null; } catch (e) { return null; } };
+  const hit = await look(s); if (hit) return hit;
+  const u = new URL(s), host = u.host.replace(/^www\./, ''), names = ['moodle', 'campus', 'aula', 'aulavirtual', 'campusvirtual', 'eva'];
+  const up = u.pathname.split('/').filter(Boolean).map((_, i, a) => u.origin + a.slice(0, i).map(x => `/${x}`).join('')).reverse();
+  const got = await Promise.all([...new Set([...up, ...names.map(n => `${u.origin}/${n}`), ...names.slice(0, 4).map(n => `${u.protocol}//${n}.${host}`)])].filter(a => a !== s).map(look));
+  return got.find(g => g && g.site) || got.find(Boolean) || {};
+}
+/** Cambia usuario y contraseña por un permiso de acceso. La contraseña no se guarda en ningún sitio. */
+async function signIn(site, username, password) {
+  const r = await fetch(`${site}/login/token.php`, { method: 'POST', credentials: 'omit', body: new URLSearchParams({ username, password, service: 'moodle_mobile_app' }) });
+  let d; try { d = await r.json(); } catch (e) { d = { errorcode: 'nojson' }; }
+  if (!d.token) throw Object.assign(new Error(d.error || ''), { code: d.errorcode || 'login' });
+  return d.token;
+}
+/** Quien entra con Google u otro servicio trae el permiso en el enlace que da Moodle al terminar: moodlemobile://token=BASE64(firma:::permiso). */
+function tokenFrom(v) {
+  v = String(v).trim(); if (/^[a-z0-9]{32,128}$/i.test(v)) return v;
+  const m = v.match(/token=([A-Za-z0-9+/=_%-]+)/); if (!m) return '';
+  try { const t = atob(decodeURIComponent(m[1]).replace(/-/g, '+').replace(/_/g, '/')).split(':::')[1] || ''; return /^[a-z0-9]{16,128}$/i.test(t) ? t : ''; } catch (e) { return ''; }
+}
+async function connect(site, token, user) {
+  const old = mo; mo = { ...mo, mode: 'ws', site, token, user: user || mo.user, expired: false };
+  if (await sync()) { keepMo(); calendarLink(); return true; }
+  const why = $('#mo-err span').textContent; mo = { ...old, site }; keepMo(); drawMoodle(); moErr(why); return false;
+}
+/** Con la cuenta ya se puede pedir el enlace del calendario: así la tarea de GitHub no obliga a buscarlo a mano. */
+async function calendarLink() {
+  try {
+    const t = (await ws('core_calendar_get_calendar_export_token')).token; if (!t || !mo.uid) return;
+    const url = `${mo.site}/calendar/export_execute.php?userid=${mo.uid}&authtoken=${t}&preset_what=all&preset_time=custom`, g = mo.gh || {};
+    if (g.url !== url) { mo.gh = { ...g, url, auto: true, copied: false, key: g.key || newKey() }; keepMo(); }
+  } catch (e) { /* el centro no deja exportar: se pide el enlace a mano */ }
+}
+const newKey = () => b64u(crypto.getRandomValues(new Uint8Array(32)));
+const byGit = () => !!(mo.mode === 'gh' || (mo.gh && mo.gh.on)), linked = () => !!mo.mode && (!mo.expired || byGit());
 async function ws(fn, params = {}) {
   const body = new URLSearchParams({ wstoken: mo.token, wsfunction: fn, moodlewsrestformat: 'json' });
   const add = (o, p) => { for (const [k, v] of Object.entries(o)) { const n = p ? `${p}[${k}]` : k; if (v && typeof v === 'object') add(v, n); else body.append(n, v); } }; add(params, '');
@@ -2013,8 +2070,9 @@ async function ws(fn, params = {}) {
   return d;
 }
 async function readWS() {
-  const info = await ws('core_webservice_get_site_info'), root = String(info.siteurl || mo.site).replace(/^https?:\/\//i, ''), t = Math.floor(Date.now() / 1000);
-  mo.who = info.fullname || ''; mo.name = info.sitename || root;
+  let info; try { info = await ws('core_webservice_get_site_info'); } catch (e) { if (/invalidtoken|accessexception/i.test(e.code || '')) e.code = 'expired'; throw e; }
+  const root = String(info.siteurl || mo.site).replace(/^https?:\/\//i, ''), t = Math.floor(Date.now() / 1000);
+  mo.who = info.fullname || ''; mo.name = info.sitename || root; mo.uid = info.userid;
   const courses = new Map((await ws('core_enrol_get_users_courses', { userid: info.userid })).map(c => [c.id, decodeEntities(c.shortname || c.fullname)]));
   const all = (await ws('core_calendar_get_calendar_events', { events: { courseids: [...courses.keys()] }, options: { userevents: 1, siteevents: 1, timestart: t - 5 * 86400, timeend: t + 400 * 86400, ignorehidden: 1 } })).events || [];
   // lo que Moodle considera pendiente: al entregar algo, desaparece de esta lista
@@ -2058,9 +2116,14 @@ const moError = e => {
   const c = `${e && e.code || ''}`, m = `${e && e.message || ''}`;
   if (c === 'nofeed') return 'GitHub todavía no ha publicado tu calendario. Comprueba que has creado el secreto PLAZOS y pulsa Run workflow en Actions.';
   if (c === 'key') return 'El calendario está cifrado con otro código. Copia otra vez el código de aquí y actualiza el secreto PLAZOS en GitHub.';
+  if (c === 'nomoodle') return 'No encuentro un Moodle en esa dirección. Entra en el tuyo con el navegador, copia la dirección de arriba y pégala aquí.';
   if (c === 'nojson') return 'Esa dirección no parece un Moodle. Copia la de la página principal de tu campus.';
-  if (/invalidtoken/i.test(c)) return 'La clave no es válida o ha caducado. Copia la actual en Preferencias › Claves de seguridad.';
-  if (/access|notavailable|disabled|permission|enablews/i.test(c)) return 'Tu centro no permite esta conexión. Usa Automático o el archivo.';
+  if (c === 'invalidlogin') return 'El usuario o la contraseña no son correctos. Son los mismos con los que entras en la web de Moodle.';
+  if (c === 'expired') return 'El permiso de Moodle ha caducado. Entra otra vez.';
+  if (/forcepasswordchange|passwordisexpired|restoredaccount/i.test(c)) return 'Moodle te pide cambiar la contraseña. Hazlo en su web y vuelve aquí.';
+  if (/sitepolicy|usernotconfirmed|usernotfullysetup/i.test(c)) return 'Moodle te pide completar algo antes. Entra en su web, acepta lo que te pida y vuelve aquí.';
+  if (/maintenance/i.test(c)) return 'Tu Moodle está en mantenimiento. Prueba más tarde.';
+  if (/access|notavailable|disabled|permission|enablews|cannotcreatetoken/i.test(c)) return 'Tu centro no deja entrar desde otras apps. Usa Archivo o GitHub.';
   if (c === 'net' || (e && e.name === 'TypeError')) return CLAUDE ? 'Dentro de Claude, esta página no puede conectarse a otros sitios. Usa el archivo del calendario.' : navigator.onLine === false ? 'Ahora mismo no hay conexión.' : 'No se pudo conectar. Revisa la dirección y vuelve a intentarlo.';
   return m || 'No se pudo leer Moodle.';
 };
@@ -2068,59 +2131,114 @@ async function sync({ silent = false } = {}) {
   if (!mo.mode || moBusy) return false;
   moBusy = true; if (ui.view === 'hoy') drawHero(); moErr('');
   try {
-    const r = mo.mode === 'gh' ? await readGH() : await readWS();
+    let r, git = mo.mode === 'gh' || (mo.expired && byGit());
+    if (!git) try { r = await readWS(); } catch (e) { if (e.code === 'expired') { mo.expired = true; keepMo(); } if (!byGit()) throw e; git = true; }      // si falla la cuenta, queda lo que lee GitHub
+    if (git) r = await readGH();
     moBusy = false; applyMoodle(eventsToDeadlines(r.events, state.rules), { full: r.full, silent });
-    if (mo.mode === 'gh' && mo.gh.at) { mo.at = mo.gh.at; keepMo(); if (ui.view === 'hoy') drawHero(); }
+    if (git && mo.gh.at) { mo.at = mo.gh.at; keepMo(); if (ui.view === 'hoy') drawHero(); }
     drawMoodle(); return true;
   } catch (e) {
     moBusy = false; if (ui.view === 'hoy') drawHero();
-    moErr(moError(e)); if (!silent) toast('No se pudo leer Moodle', { icon: 'ojo', tone: 'bad', act: stack.length ? null : ['Ver', () => openMoodle()] });
+    if (mo.expired) drawMoodle(); moErr(moError(e)); if (!silent) toast('No se pudo leer Moodle', { icon: 'ojo', tone: 'bad', act: stack.length ? null : ['Ver', () => openMoodle()] });
     return false;
   }
 }
-const moErr = t => { $('#mo-err').hidden = !t; $('#mo-err span').textContent = t; };
+const moErr = t => { const e = $('#mo-err'); e.hidden = !t; $('span', e).textContent = t; if (t && $('#s-moodle').classList.contains('open')) e.scrollIntoView({ block: 'nearest', behavior: STILL ? 'auto' : 'smooth' }); };
 let lastTry = 0;
-function autoSync() { if (mo.mode && mo.auto !== false && document.visibilityState === 'visible' && navigator.onLine !== false && Date.now() - lastTry > 20 * 6e4) { lastTry = Date.now(); sync({ silent: true }); } }
+function autoSync() { if (linked() && mo.auto !== false && document.visibilityState === 'visible' && navigator.onLine !== false && Date.now() - lastTry > 20 * 6e4) { lastTry = Date.now(); sync({ silent: true }); } }
 
-function openMoodle(tab) { moTab = tab || moTab || (CLAUDE ? 'ics' : myRepo() ? 'auto' : 'ics'); moErr(''); drawMoodle(); openS('s-moodle'); }
+let moExt = 0, moGit = false;      // entrar: 0 con contraseña, 1 y 2 con otro servicio · pasos de GitHub abiertos desde la cuenta
+function openMoodle(tab) { moTab = mo.expired ? 'cuenta' : tab || moTab || 'cuenta'; moGit = false; moErr(''); drawMoodle(); openS('s-moodle'); }
 function drawMoodle() {
-  const on = mo.mode; if (CLAUDE) moTab = 'ics';
-  $('#mo-head').innerHTML = `<div class="cap">${icon('cap')}</div><h3>${on ? 'Moodle está conectado' : 'Tus entregas llegan solas'}</h3><p>${on ? '' : 'Plazos lee tu calendario de Moodle, junta aperturas y cierres, reconoce exámenes y proyectos y los reparte en tu semana.'}</p>`;
-  $('#mo-tabs').hidden = !!on || CLAUDE; ['auto', 'ics', 'key'].forEach(k => { $(`#mo-${k}`).hidden = !!on || k !== moTab; });
+  const on = !!mo.mode && !mo.expired, steps = on && moGit; if (CLAUDE) moTab = 'ics';
+  const [h, p] = steps ? ['Avisos con Plazos cerrada', 'GitHub mira tu calendario cada hora y te avisa si aparece una entrega o cambia una fecha.'] : on ? ['Moodle está conectado', mo.mode === 'ws' ? 'Plazos lo lee sola cada vez que la abres y marca lo que ya has entregado.' : ''] : mo.expired ? ['Vuelve a entrar en Moodle', 'Moodle retira el permiso cada cierto tiempo. Tus plazos siguen aquí.'] : ['Tus entregas llegan solas', `${CLAUDE ? 'Plazos lee tu calendario de Moodle' : 'Entra con tu cuenta y Plazos lee el calendario'}, junta aperturas y cierres, reconoce exámenes y proyectos y los reparte en tu semana.`];
+  $('#mo-head').innerHTML = `<div class="cap">${icon(steps ? 'campana' : 'cap')}</div><h3>${h}</h3><p>${p}</p>`;
+  $('#mo-tabs').hidden = on || CLAUDE; ['cuenta', 'ics', 'auto'].forEach(k => { $(`#mo-${k}`).hidden = on ? !(steps && k === 'auto') : k !== moTab; });
   if (!on) setSeg($('#mo-tabs'), moTab);
-  $('#mo-solo').hidden = !CLAUDE; if (mo.site && !$('#mo-site').value) $('#mo-site').value = mo.site;
-  const box = $('#mo-on'); box.hidden = !on;
-  if (on) {
-    const stale = mo.mode === 'gh' && mo.at && Date.now() - mo.at > 26 * 36e5;
-    box.innerHTML = `<div class="say ${stale ? 'warn' : 'ok'}">${icon(stale ? 'ojo' : 'ok')}<span>${stale ? `GitHub no lee tu calendario desde ${ago(mo.at)}. Mira en Actions si la tarea falla.` : mo.mode === 'gh' ? `GitHub lee tu calendario cada hora. Última lectura: ${mo.at ? ago(mo.at) : 'pendiente'}.` : `${mo.who ? `${esc(mo.who)}, ` : ''}${esc(mo.name || mo.site)}. Leído ${mo.at ? ago(mo.at) : 'nunca'}.`}</span></div>
+  $('#mo-solo').hidden = !CLAUDE;
+  if (mo.site && !$('#mo-site').value) $('#mo-site').value = mo.site.replace(/^https:\/\//, ''); if (mo.user && !$('#mo-user').value) $('#mo-user').value = mo.user;
+  $$('#mo-cuenta .pw').forEach(e => { e.hidden = moExt > 0; }); $('#mo-ext').hidden = moExt < 2; $('#mo-go').hidden = moExt === 2;
+  if (!$('#mo-go').disabled) $('#mo-go').textContent = moExt ? 'Continuar' : 'Entrar';
+  $('#mo-alt').textContent = moExt ? 'Entrar con usuario y contraseña' : 'Entro con Google u otro servicio';
+  if (moExt === 2) $('#mo-open').href = `${mo.site}/admin/tool/mobile/launch.php?service=moodle_mobile_app&passport=${Math.random().toString(36).slice(2)}&urlscheme=moodlemobile&confirmed=1`;
+  const box = $('#mo-on'); box.hidden = !on || steps;
+  if (on && !steps) {
+    const git = byGit(), stale = mo.mode === 'gh' && mo.at && Date.now() - mo.at > 26 * 36e5;
+    box.innerHTML = `<div class="say ${stale ? 'warn' : 'ok'}">${icon(stale ? 'ojo' : 'ok')}<span>${stale ? `GitHub no lee tu calendario desde ${ago(mo.at)}. Mira en Actions si la tarea falla.` : mo.mode === 'gh' ? `GitHub lee tu calendario cada hora. Última lectura: ${mo.at ? ago(mo.at) : 'pendiente'}.` : `${mo.who ? `${esc(mo.who)}, ` : ''}${esc(mo.name || mo.site)}. Leído ${mo.at ? ago(mo.at) : 'nunca'}.${git ? ' GitHub también lo mira cada hora.' : ''}`}</span></div>
       <button type="button" class="btn blue wide" data-act="sync" ${moBusy ? 'disabled' : ''}>${icon('sync', moBusy ? 'spin' : '')}${moBusy ? 'Leyendo…' : 'Leer ahora'}</button>
-      <div class="box acts">${mo.mode === 'gh' ? `<button type="button" data-act="gh-copy">${icon('copia')}Copiar el código para otro dispositivo</button><a href="https://github.com/${esc(myRepo())}/actions" target="_blank" rel="noopener">${icon('fuera')}Ver la tarea en GitHub</a>` : ''}${WEB ? `<button type="button" data-act="push">${icon('campana')}${mo.gh && mo.gh.push ? 'Avisos activados en este dispositivo' : 'Activar avisos en este dispositivo'}</button>` : ''}<button type="button" data-act="pick-ics">${icon('doc')}Leer un archivo .ics</button><button type="button" class="bad" data-act="mo-off">${icon('x')}Desconectar</button></div>`;
-  } else if (moTab === 'auto') drawAuto();
+      <div class="box acts">${git ? `${WEB ? `<button type="button" data-act="push">${icon('campana')}${mo.gh && mo.gh.push ? 'Avisos activados en este dispositivo' : 'Activar avisos en este dispositivo'}</button>` : ''}<button type="button" data-act="gh-copy">${icon('copia')}Copiar el código para otro dispositivo</button><a href="https://github.com/${esc(myRepo())}/actions" target="_blank" rel="noopener">${icon('fuera')}Ver la tarea en GitHub</a>` : WEB && myRepo() ? `<button type="button" data-act="gh-open">${icon('campana')}Recibir avisos con Plazos cerrada</button>` : ''}<button type="button" data-act="pick-ics">${icon('doc')}Leer un archivo .ics</button><button type="button" class="bad" data-act="mo-off">${icon('x')}Desconectar</button></div>`;
+  } else if (steps || moTab === 'auto') drawAuto();
 }
+/* entrar: primero se encuentra el Moodle y después se pide el permiso */
+$('#mo-form').addEventListener('submit', async e => {
+  e.preventDefault(); const go = $('#mo-go'); if (go.disabled) return; moErr('');
+  const at = $('#mo-site').value.trim(), user = $('#mo-user').value.trim(), pass = $('#mo-pass').value, say = t => { go.disabled = !!t; if (t) go.innerHTML = `${icon('sync', 'spin')}${t}`; };
+  if (!at) { moErr('Escribe la dirección de tu Moodle: la que sale arriba en el navegador cuando estás dentro.'); $('#mo-site').focus(); return; }
+  if (!moExt && (!user || !pass)) { moErr('Escribe tu usuario y tu contraseña de Moodle.'); $(user ? '#mo-pass' : '#mo-user').focus(); return; }
+  let why = '';
+  try {
+    say('Buscando tu Moodle…'); const f = await findMoodle(at);
+    if (!f.site) throw { code: f.off ? 'enablews' : navigator.onLine === false ? 'net' : 'nomoodle' };
+    mo.site = f.site; $('#mo-site').value = f.site.replace(/^https:\/\//, '');
+    if (moExt) moExt = 2;
+    else { say('Entrando…'); const token = await signIn(f.site, user, pass); $('#mo-pass').value = ''; say('Leyendo el calendario…'); if (!await connect(f.site, token, user)) why = $('#mo-err span').textContent; }
+  } catch (x) { why = moError(x); }
+  say(''); drawMoodle(); moErr(why);
+});
+$('#mo-link').addEventListener('input', async e => {
+  const v = e.target.value.trim(), t = tokenFrom(v); if (v.length < 20) { moErr(''); return; }
+  if (!t) { moErr('Ese no es el enlace que da Moodle al terminar. Empieza por «moodlemobile://token=».'); return; }
+  e.target.value = ''; moErr(''); if (await connect(mo.site, t)) { moExt = 0; drawMoodle(); }
+});
+/* la carpeta .github está oculta en algunos exploradores y a veces se queda sin subir: se comprueba y se ofrece crearla */
+let flow = null;
+async function checkFlow() {
+  const repo = myRepo(); if (!repo || flow !== null) return; flow = '';
+  try {
+    const api = `https://api.github.com/repos/${repo}`, r = await fetch(`${api}/contents/.github/workflows/plazos.yml`, { cache: 'no-store' });
+    if (r.status === 404) { const d = await fetch(api).then(x => x.ok ? x.json() : null); if (d && d.default_branch) flow = d.default_branch; }
+  } catch (e) { flow = null; }
+  if (flow && !$('#mo-auto').hidden) drawAuto();
+}
+const flowUrl = () => `https://github.com/${myRepo()}/new/${encodeURIComponent(flow)}?filename=${encodeURIComponent('.github/workflows/plazos.yml')}&value=${encodeURIComponent($('#flujo').textContent.trim() + '\n')}`;
 function drawAuto() {
   const box = $('#mo-auto'), repo = myRepo(), g = mo.gh || {};
   if (!WEB || !repo) {
-    box.innerHTML = `<div class="say">${icon('chispa')}<span>Esto funciona cuando la web está publicada en tu GitHub Pages.</span></div><ol class="how"><li>GitHub lee tu calendario de Moodle <b>cada hora</b>, aunque tengas el móvil apagado.</li><li>Te llega un <b>aviso</b> si aparece una entrega o cambia una fecha, y cada mañana el plan del día.</li><li>El calendario se guarda <b>cifrado</b>: solo lo abren tus dispositivos.</li></ol><button type="button" class="btn soft wide" data-act="mo-tab" data-v="ics">Mientras tanto, usar el archivo</button>`;
+    box.innerHTML = `<div class="say">${icon('chispa')}<span>Esto funciona cuando la web está publicada en tu GitHub Pages.</span></div><ol class="how"><li>GitHub lee tu calendario de Moodle <b>cada hora</b>, aunque tengas el móvil apagado.</li><li>Te llega un <b>aviso</b> si aparece una entrega o cambia una fecha, y cada mañana el plan del día.</li><li>El calendario se guarda <b>cifrado</b>: solo lo abren tus dispositivos.</li></ol>`;
     return;
   }
-  const okUrl = /\/calendar\/export_execute\.php\?.*authtoken=[a-z0-9]+/i.test(g.url || ''), step = (n, ok, t, body) => `<section class="pas ${ok ? 'ok' : ''}"><header><i>${ok ? icon('ok') : n}</i>${t}</header>${body}</section>`;
-  const canPush = 'PushManager' in window && 'Notification' in window, needApp = IOS && !APP;
+  let n = 0;
+  const okUrl = /\/calendar\/export_execute\.php\?.*authtoken=[a-z0-9]+/i.test(g.url || ''), step = (ok, t, body) => `<section class="pas ${ok ? 'ok' : ''}"><header><i>${++n && ok ? icon('ok') : n}</i>${t}</header>${body}</section>`;
+  const canPush = 'PushManager' in window && 'Notification' in window, needApp = IOS && !APP, back = mo.mode ? '<button type="button" class="link" data-act="gh-back" style="justify-self:center">Volver</button>' : '';
   if (needApp && !ui.inSafari) {
-    box.innerHTML = `<div class="box">${step(1, false, 'Instala Plazos en el iPhone', '<p>En Safari toca <b>Compartir › Añadir a pantalla de inicio</b>. Abre Plazos desde su icono y conecta Moodle allí: lo que hagas aquí en Safari no pasa a la app, y los avisos solo funcionan instalada.</p>')}</div><button type="button" class="link" style="justify-self:center" data-act="in-safari">Seguir en Safari, sin avisos</button>`;
+    box.innerHTML = `<div class="box">${step(false, 'Instala Plazos en el iPhone', '<p>En Safari toca <b>Compartir › Añadir a pantalla de inicio</b>. Abre Plazos desde su icono y conecta Moodle allí: lo que hagas aquí en Safari no pasa a la app, y los avisos solo funcionan instalada.</p>')}</div><button type="button" class="link" style="justify-self:center" data-act="in-safari">Seguir en Safari, sin avisos</button>${back}`;
     return;
   }
+  checkFlow();
   box.innerHTML = `<div class="box">
-    ${step(1, okUrl, 'El enlace de tu calendario', `<div><input id="gh-url" type="url" inputmode="url" placeholder="Pega aquí el enlace" value="${esc(g.url || '')}" autocomplete="off" spellcheck="false" aria-label="Enlace del calendario de Moodle"></div><p>En Moodle: <b>Calendario › Importar o exportar calendarios › Exportar calendario</b>. Marca <b>Todos los eventos</b> y cualquier periodo, y pulsa <b>Obtener URL del calendario</b> (Genera l'URL del calendari).</p>`)}
-    ${step(2, !!g.push, `Avisos en este ${IOS ? 'iPhone' : 'dispositivo'}`, needApp ? '<p>Solo funcionan con Plazos instalada en la pantalla de inicio. Puedes seguir sin ellos.</p>' : !canPush ? '<p>Este navegador no admite avisos. Puedes seguir sin ellos.</p>' : `<p>${g.push ? 'Activados. Van incluidos en el código del paso 3.' : 'Opcional: el plan de cada mañana y las novedades de Moodle.'}</p>${g.push ? '' : '<div class="btns"><button type="button" class="btn tint small" data-act="push">Activar avisos</button></div>'}`)}
-    ${step(3, !!g.copied, 'Guárdalo en GitHub', `<p>Crea un secreto con el nombre <span class="kv">PLAZOS <button type="button" class="link" data-act="copy-name" aria-label="Copiar el nombre">${icon('copia')}</button></span> y pega el código. No se lo pases a nadie: da acceso a tu calendario.</p><div class="btns"><button type="button" class="btn blue small" data-act="gh-copy" ${okUrl ? '' : 'disabled'}>Copiar código</button><a class="btn soft small" href="https://github.com/${esc(repo)}/settings/secrets/actions/new" target="_blank" rel="noopener">Abrir GitHub</a></div>`)}
-    ${step(4, false, 'Ponlo en marcha', `<p>En <b>Actions › Plazos</b> pulsa <b>Run workflow</b>. Tarda menos de un minuto y después se repite solo cada hora.</p><div class="btns"><a class="btn soft small" href="https://github.com/${esc(repo)}/actions/workflows/plazos.yml" target="_blank" rel="noopener">Abrir Actions</a><button type="button" class="btn blue small" data-act="gh-check" ${g.key ? '' : 'disabled'}>Comprobar</button></div>`)}
-  </div><button type="button" class="link" data-act="gh-paste" style="justify-self:center">Ya lo tengo en otro dispositivo</button><form class="pair" id="gh-form" hidden style="grid-template-columns:1fr auto"><input id="gh-code" class="titlein" style="font-size:16px;font-weight:400" type="password" placeholder="Pega el código" autocomplete="off" aria-label="Código de conexión"><button type="submit" class="btn blue">Usar</button></form>`;
-  $('#gh-url').addEventListener('change', e => { const v = e.target.value.trim(); mo.gh = { ...g, url: v, copied: false, key: g.key || b64u(crypto.getRandomValues(new Uint8Array(32))) }; keepMo(); drawAuto(); moErr(v && !/export_execute\.php\?.*authtoken=/i.test(v) ? 'Ese no es el enlace del calendario: tiene que contener «export_execute.php». Cópialo entero.' : ''); });
+    ${g.auto && okUrl ? step(true, 'El enlace de tu calendario', '<p>Listo: lo he cogido de tu cuenta.</p>') : step(okUrl, 'El enlace de tu calendario', `<div><input id="gh-url" type="url" inputmode="url" placeholder="Pega aquí el enlace" value="${esc(g.url || '')}" autocomplete="off" spellcheck="false" aria-label="Enlace del calendario de Moodle"></div><p>${mo.mode ? '' : 'Si entras antes con tu cuenta, se rellena solo. '}En Moodle: <b>Calendario › Importar o exportar calendarios › Exportar calendario</b>. Marca <b>Todos los eventos</b> y cualquier periodo, y pulsa <b>Obtener URL del calendario</b> (Genera l'URL del calendari).</p>`)}
+    ${step(!!g.push, `Avisos en este ${IOS ? 'iPhone' : 'dispositivo'}`, needApp ? '<p>Solo funcionan con Plazos instalada en la pantalla de inicio. Puedes seguir sin ellos.</p>' : !canPush ? '<p>Este navegador no admite avisos. Puedes seguir sin ellos.</p>' : `<p>${g.push ? 'Activados. Van incluidos en el código del paso siguiente.' : 'Opcional: el plan de cada mañana y las novedades de Moodle.'}</p>${g.push ? '' : '<div class="btns"><button type="button" class="btn tint small" data-act="push">Activar avisos</button></div>'}`)}
+    ${step(!!g.copied, 'Guárdalo en GitHub', `<p>Crea un secreto con el nombre <span class="kv">PLAZOS <button type="button" class="link" data-act="copy-name" aria-label="Copiar el nombre">${icon('copia')}</button></span> y pega el código. No se lo pases a nadie: da acceso a tu calendario.</p><div class="btns"><button type="button" class="btn blue small" data-act="gh-copy" ${okUrl ? '' : 'disabled'}>Copiar código</button><a class="btn soft small" href="https://github.com/${esc(repo)}/settings/secrets/actions/new" target="_blank" rel="noopener">Abrir GitHub</a></div>`)}
+    ${flow ? step(false, 'Añade la tarea', `<p>En tu repositorio falta la carpeta <b>.github</b>, que suele quedarse sin subir porque está oculta. Este botón abre el archivo ya escrito: solo tienes que pulsar <b>Commit changes</b>.</p><div class="btns"><a class="btn blue small" href="${esc(flowUrl())}" target="_blank" rel="noopener">Crear el archivo</a><button type="button" class="btn soft small" data-act="flow-ok">Ya está</button></div>`) : ''}
+    ${step(false, 'Ponlo en marcha', `<p>En <b>Actions › Plazos</b> pulsa <b>Run workflow</b>. Tarda menos de un minuto y después se repite solo cada hora.</p><div class="btns"><a class="btn soft small" href="https://github.com/${esc(repo)}/actions/workflows/plazos.yml" target="_blank" rel="noopener">Abrir Actions</a><button type="button" class="btn blue small" data-act="gh-check" ${g.key ? '' : 'disabled'}>Comprobar</button></div>`)}
+  </div><button type="button" class="link" data-act="gh-paste" style="justify-self:center">Ya lo tengo en otro dispositivo</button><form class="pair" id="gh-form" hidden style="grid-template-columns:1fr auto"><input id="gh-code" class="titlein" style="font-size:16px;font-weight:400" type="password" placeholder="Pega el código" autocomplete="off" aria-label="Código de conexión"><button type="submit" class="btn blue">Usar</button></form>${back}`;
+  if ($('#gh-url')) $('#gh-url').addEventListener('change', e => { const v = e.target.value.trim(); mo.gh = { ...g, url: v, auto: false, copied: false, key: g.key || newKey() }; keepMo(); drawAuto(); moErr(v && !/export_execute\.php\?.*authtoken=/i.test(v) ? 'Ese no es el enlace del calendario: tiene que contener «export_execute.php». Cópialo entero.' : ''); });
   $('#gh-form').addEventListener('submit', e => {
     e.preventDefault();
-    try { const c = JSON.parse(new TextDecoder().decode(un64($('#gh-code').value.replace(/\s+/g, '').replace(/^plazos1\./, '')))); if (!c.k) throw 0; mo.gh = { ...g, url: c.u || '', key: c.k, copied: true }; mo.mode = 'gh'; keepMo(); sync().then(ok => { if (!ok) { mo.mode = null; keepMo(); drawMoodle(); } }); }
+    try { const c = JSON.parse(new TextDecoder().decode(un64($('#gh-code').value.replace(/\s+/g, '').replace(/^plazos1\./, '')))); if (!c.k) throw 0; mo.gh = { ...g, url: c.u || g.url || '', key: c.k, copied: true }; keepMo(); useGit(); }
     catch (x) { moErr('Ese código no está completo. Cópialo otra vez en el otro dispositivo.'); }
   });
+}
+/** Activa la lectura cada hora. Si ya has entrado con tu cuenta se suma a ella; si no, manda la de GitHub. */
+async function useGit() {
+  moErr('');
+  if (mo.mode === 'ws' && !mo.expired) {
+    try { await readGH(); } catch (e) { moErr(moError(e)); return false; }
+    mo.gh.on = true; keepMo(); moGit = false; drawMoodle(); toast('GitHub ya mira tu calendario cada hora', { icon: 'campana' }); return true;
+  }
+  const was = mo.mode || null; mo.mode = 'gh';
+  if (await sync()) { mo.gh.on = true; mo.expired = false; keepMo(); drawMoodle(); return true; }
+  const why = $('#mo-err span').textContent; mo.mode = was; keepMo(); drawMoodle(); moErr(why); return false;
 }
 const ghCode = () => { const g = mo.gh, c = { v: 1, u: g.url, k: g.key, z: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid', ...(g.push ? { p: g.push } : {}) }; return `plazos1.${b64u(new TextEncoder().encode(JSON.stringify(c)))}`; };
 async function copy(text, msg) { try { await navigator.clipboard.writeText(text); toast(msg, { icon: 'copia' }); return true; } catch (e) { toast('No se pudo copiar', { icon: 'ojo', tone: 'bad' }); return false; } }
@@ -2131,9 +2249,9 @@ async function enablePush() {
     const reg = await navigator.serviceWorker.ready, old = await reg.pushManager.getSubscription(); if (old) await old.unsubscribe();
     const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']), j = await crypto.subtle.exportKey('jwk', kp.privateKey);
     const pub = new Uint8Array([4, ...un64(j.x), ...un64(j.y)]), s = (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pub })).toJSON();
-    mo.gh = { ...(mo.gh || {}), key: mo.gh && mo.gh.key || b64u(crypto.getRandomValues(new Uint8Array(32))), push: { e: s.endpoint, d: s.keys.p256dh, a: s.keys.auth, x: j.x, y: j.y, s: j.d }, copied: false };
+    mo.gh = { ...(mo.gh || {}), key: mo.gh && mo.gh.key || newKey(), push: { e: s.endpoint, d: s.keys.p256dh, a: s.keys.auth, x: j.x, y: j.y, s: j.d }, copied: false };
     keepMo(); saveDigest(); drawMoodle();
-    if (mo.mode === 'gh') { if (await ask('Falta un paso', 'Copia el código y guárdalo en GitHub como un secreto nuevo, PLAZOS_2 (o PLAZOS_3 si ya existe). Desde ahí se envían los avisos a este dispositivo.', 'Copiar código')) copy(ghCode(), 'Código copiado'); }
+    if (byGit()) { if (await ask('Falta un paso', 'Copia el código y guárdalo en GitHub como un secreto nuevo, PLAZOS_2 (o PLAZOS_3 si ya existe). Desde ahí se envían los avisos a este dispositivo.', 'Copiar código')) copy(ghCode(), 'Código copiado'); }
     else toast('Avisos listos. Ahora copia el código', { icon: 'campana' });
   } catch (e) { toast('Este navegador no deja activar los avisos', { icon: 'ojo', tone: 'bad' }); }
 }
@@ -2231,7 +2349,7 @@ function drawSettings() {
     <div class="box"><div class="f"><span id="l-ses">Minutos por sesión</span><div class="seg" id="s-ses" role="radiogroup" aria-labelledby="l-ses" style="--n:4"><i class="th"></i>${[25, 45, 60, 90].map(m => `<button type="button" role="radio" data-v="${m}">${m}</button>`).join('')}</div></div></div>
     ${off.length ? `<div class="lab"><span>Días libres</span></div><div class="box freed">${off.map(d => `<button type="button" data-act="on-day" data-d="${d}" aria-label="Quitar día libre: ${dateShort(fromIso(d))}">${cap(dateShort(fromIso(d)))}${icon('x')}</button>`).join('')}</div>` : ''}
     <div class="lab"><span>Moodle y avisos</span></div>
-    <div class="box acts"><button type="button" data-act="moodle">${icon('cap')}${mo.mode ? 'Moodle conectado' : 'Conectar con Moodle'}</button></div>
+    <div class="box acts"><button type="button" data-act="moodle">${icon('cap')}${linked() ? 'Moodle conectado' : 'Conectar con Moodle'}</button></div>
     <div class="lab"><span>Tus datos</span></div>
     <div class="box acts">${!CLAUDE ? `<button type="button" data-act="cal-all">${icon('mascal')}Llevar todo a mi calendario</button>` : ''}<button type="button" data-act="export">${icon('doc')}Guardar una copia</button><button type="button" data-act="import">${icon('sync')}Recuperar una copia</button>${Object.keys(state.rules).length ? `<button type="button" data-act="rules">${icon('chispa')}Olvidar lo aprendido de Moodle</button>` : ''}<button type="button" class="bad" data-act="wipe">${icon('cubo')}Borrar todos los plazos</button></div>
     <p class="hint">${cloud.live ? 'Tus plazos se guardan en tu cuenta de Claude y se ven igual en todos tus dispositivos.' : CLAUDE ? 'Tus plazos se guardan en este navegador.' : 'Tus plazos se guardan solo en este dispositivo. Para pasarlos a otro, guarda una copia y recupérala allí.'}</p>`;
@@ -2281,16 +2399,11 @@ const ACT = {
   'no-examples': () => commit(s => { s.items = s.items.filter(i => !i.example); }, { msg: 'Ejemplos fuera', undo: true }), 'no-install': () => { ui.noInstall = true; keepUI(); drawNotices(); }, 'no-advice': () => { ui.noAdvice = `${iso(now)}|${plan.needed}`; keepUI(); drawNotices(); },
   'more-h': () => { const h = plan.needed, until = plan.until; commit(s => { s.settings.boost = { h, until }; }, { msg: `${fmtNum(h)} h al día hasta el ${dateShort(fromIso(until))}`, undo: true }); }, trim: () => { commit(s => { trimToFit(s, plan); }, { msg: 'He ajustado el trabajo a lo que cabe', undo: true }); },
   'no-boost': () => { commit(s => { s.settings.boost = null; }, { msg: 'Vuelves a tus horas de siempre' }); drawSettings(); }, 'news-ok': () => commit(s => { s.news = []; }),
-  settings: openSettings, moodle: () => openMoodle(), 'mo-tab': d => { moTab = d.v; moErr(''); drawMoodle(); }, 'pick-ics': () => $('#in-ics').click(), sync: () => sync(), push: () => mo.gh && mo.gh.push && mo.mode === 'gh' ? toast('Ya están activados aquí', { icon: 'campana' }) : enablePush(),
-  'ws-on': async () => {
-    const site = siteOf($('#mo-site').value), token = $('#mo-token').value.trim();
-    if (!site) { moErr('Escribe la dirección de tu Moodle, por ejemplo campus.tucentro.cat.'); return; } if (!/^[a-z0-9]{16,128}$/i.test(token)) { moErr('La clave son 32 letras y números, sin espacios.'); return; }
-    const old = mo; mo = { ...mo, mode: 'ws', site, token }; $('#mo-go').disabled = true; $('#mo-go').textContent = 'Conectando…'; const ok = await sync(); $('#mo-go').disabled = false; $('#mo-go').textContent = 'Conectar';
-    if (ok) { keepMo(); $('#mo-token').value = ''; } else { const m = $('#mo-err span').textContent; mo = { ...old, site, mode: null, token: undefined }; keepMo(); drawMoodle(); moErr(m); }
-  },
-  'mo-off': () => ask('¿Desconectar Moodle?', 'Tus plazos se quedan. Se borran la clave y el código de este dispositivo.', 'Desconectar', true).then(ok => { if (!ok) return; mo = { site: mo.site, at: mo.at }; keepMo(); drawMoodle(); render(); toast('Moodle desconectado', { icon: 'cap' }); }),
-  'gh-copy': () => copy(ghCode(), 'Código copiado').then(ok => { if (ok && mo.mode !== 'gh') { mo.gh.copied = true; keepMo(); drawAuto(); } }), 'in-safari': () => { ui.inSafari = true; drawAuto(); }, 'copy-name': () => copy('PLAZOS', 'Nombre copiado'), 'gh-paste': () => { $('#gh-form').hidden = false; $('#gh-code').focus(); },
-  'gh-check': async () => { mo.mode = 'gh'; if (await sync()) keepMo(); else { mo.mode = null; keepMo(); const m = $('#mo-err span').textContent; drawMoodle(); moErr(m); } },
+  settings: openSettings, moodle: () => openMoodle(), 'mo-tab': d => { moTab = d.v; moErr(''); drawMoodle(); }, 'pick-ics': () => $('#in-ics').click(), sync: () => sync(), push: () => mo.gh && mo.gh.push && byGit() ? toast('Ya están activados aquí', { icon: 'campana' }) : enablePush(),
+  'mo-off': () => ask('¿Desconectar Moodle?', 'Tus plazos se quedan. En este dispositivo se borran el permiso y el código.', 'Desconectar', true).then(ok => { if (!ok) return; mo = { site: mo.site, user: mo.user, at: mo.at }; moExt = 0; moGit = false; keepMo(); drawMoodle(); render(); toast('Moodle desconectado', { icon: 'cap' }); }),
+  'gh-copy': () => copy(ghCode(), 'Código copiado').then(ok => { if (ok && !byGit()) { mo.gh.copied = true; keepMo(); drawAuto(); } }), 'in-safari': () => { ui.inSafari = true; drawAuto(); }, 'copy-name': () => copy('PLAZOS', 'Nombre copiado'), 'gh-paste': () => { $('#gh-form').hidden = false; $('#gh-code').focus(); },
+  'gh-check': useGit, 'gh-open': () => { moGit = true; moErr(''); drawMoodle(); $('#s-moodle .body').scrollTop = 0; }, 'gh-back': () => { moGit = false; moErr(''); drawMoodle(); }, 'flow-ok': () => { flow = null; drawAuto(); },
+  'mo-alt': () => { moExt = moExt ? 0 : 1; moErr(''); drawMoodle(); },
   'scan-text': () => openScan(), 'scan-photo': () => $('#in-foto').click(), 'scan-run': runScan, 'scan-stop': () => scan.ctl && scan.ctl.abort(), 'scan-again': () => { Object.assign(scan, { hits: null, files: [], text: '' }); drawScan(); }, hit: d => { const x = scan.hits[+d.i]; x.on = !x.on; const y = $('#sc-body').scrollTop; drawScan(); $('#sc-body').scrollTop = y; },
   'scan-add': () => { const add = scan.hits.filter(x => x.on); closeAll(); commit(s => { s.items = [...s.items.filter(i => !i.example), ...add.map(x => normItem({ ...x, source: 'claude' }))]; }, { msg: add.length === 1 ? '1 plazo añadido' : `${add.length} plazos añadidos`, undo: true }); },
   export: exportCopy, import: () => $('#in-json').click(), 'cal-all': () => toCalendar(state.items.filter(i => !i.done && !i.example && i.due > now)), 'to-cal': d => toCalendar([find(d.id)]),
@@ -2394,6 +2507,59 @@ function start(d) {
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(snapshot);
 if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+</script>
+<script type="text/plain" id="flujo">
+name: Plazos
+# Cada hora lee tu calendario de Moodle, lo guarda cifrado en la rama «datos» y envía los avisos.
+# Necesita un secreto llamado PLAZOS (Settings > Secrets and variables > Actions) con el código que copias en la web.
+
+on:
+  schedule:
+    - cron: '23 5-21 * * *'   # hora UTC: en España, de 6:23 a 22:23 en invierno y de 7:23 a 23:23 en verano
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: plazos
+
+jobs:
+  moodle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Traer la copia anterior
+        run: |
+          mkdir -p _datos
+          if git fetch -q --depth=1 origin datos 2>/dev/null; then git show FETCH_HEAD:moodle.json > _datos/antes.json; fi
+
+      - name: Leer Moodle y avisar
+        env:
+          PLAZOS: ${{ secrets.PLAZOS }}
+          PLAZOS_2: ${{ secrets.PLAZOS_2 }}
+          PLAZOS_3: ${{ secrets.PLAZOS_3 }}
+        run: node herramientas/moodle.mjs
+
+      - name: Guardar el calendario cifrado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f _datos/moodle.json ]; then echo 'Nada que guardar.'; exit 0; fi
+          mkdir _rama && cp _datos/moodle.json _rama/ && cd _rama
+          git init -q -b datos
+          git add moodle.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m 'Calendario cifrado'
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" datos
+
+      # GitHub apaga las tareas programadas tras 60 días sin cambios en el repositorio; esto lo evita.
+      - name: Mantener la tarea activa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/plazos.yml/enable" || true
 </script>
 </body>
 </html>
