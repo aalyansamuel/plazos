@@ -97,7 +97,7 @@ export async function run(env = process.env, now = Date.now()) {
   for (const name of ['PLAZOS', 'PLAZOS_2', 'PLAZOS_3']) {
     try { const c = readCode(env[name]); if (c) codes.push(c); } catch (e) { console.log(`Secreto ${name}: ${e.message}.`); }
   }
-  if (!codes.length) { console.log('Falta el secreto PLAZOS. Ábrelo en la web: Moodle › Automático.'); return null; }
+  if (!codes.length) { console.log('Falta el secreto PLAZOS. El código está en la web: Moodle › Recibir avisos con Plazos cerrada.'); return null; }
   const main = codes.find(c => c.url) || codes[0], pushes = codes.map(c => c.push).filter(Boolean);
   process.env.TZ = main.tz;
   const L = logic();
